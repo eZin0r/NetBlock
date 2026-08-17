@@ -4,9 +4,10 @@ import android.annotation.SuppressLint
 import android.app.Service
 import android.content.Intent
 import android.graphics.PixelFormat
-import android.net.VpnService
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.util.Log
 import android.view.*
 import br.com.heydjow.netblock.R
@@ -14,6 +15,7 @@ import br.com.heydjow.netblock.data.FilterStatePrefs
 import br.com.heydjow.netblock.data.FloatingPrefs
 import br.com.heydjow.netblock.vpn.NetBlockVpnService
 import br.com.heydjow.netblock.vpn.VpnState
+import java.util.Locale
 import kotlin.math.abs
 
 class FloatingToggleService : Service() {
@@ -54,7 +56,7 @@ class FloatingToggleService : Service() {
         setupTouch()
 
         windowManager.addView(button, params)
-        updateState()
+        handler.post(runnable)
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -130,4 +132,13 @@ class FloatingToggleService : Service() {
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val runnable = object : Runnable {
+        override fun run() {
+            updateState()
+            handler.postDelayed(this, 1_000)
+        }
+    }
 }

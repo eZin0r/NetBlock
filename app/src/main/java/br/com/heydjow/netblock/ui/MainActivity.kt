@@ -44,6 +44,15 @@ class MainActivity : Activity() {
 
         btnVpn.setOnClickListener { toggleVpn() }
 
+        btnVpn.post {
+            Log.i(
+                "BTNVPN",
+                "visibility=${btnVpn.visibility} enabled=${btnVpn.isEnabled} " +
+                        "width=${btnVpn.width} height=${btnVpn.height} " +
+                        "x=${btnVpn.x} y=${btnVpn.y}"
+            )
+        }
+
         btnApps.setOnClickListener {
             startActivity(Intent(this, AppPickerActivity::class.java))
         }
