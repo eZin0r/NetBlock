@@ -1,15 +1,15 @@
 package br.com.heydjow.netblock.ui
 
+import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
-import android.app.Service
 import android.content.Intent
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.Handler
-import android.os.IBinder
 import android.os.Looper
 import android.util.Log
 import android.view.*
+import android.view.accessibility.AccessibilityEvent
 import br.com.heydjow.netblock.R
 import br.com.heydjow.netblock.data.FilterStatePrefs
 import br.com.heydjow.netblock.data.FloatingPrefs
@@ -18,7 +18,7 @@ import br.com.heydjow.netblock.vpn.VpnState
 import java.util.Locale
 import kotlin.math.abs
 
-class FloatingToggleService : Service() {
+class FloatingToggleService : AccessibilityService() {
 
     private lateinit var windowManager: WindowManager
     private lateinit var button: View
@@ -57,6 +57,26 @@ class FloatingToggleService : Service() {
 
         windowManager.addView(button, params)
         handler.post(runnable)
+    }
+
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        // Serviço de acessibilidade conectado pelo sistema.
+        // O overlay já foi criado em onCreate(); este ponto pode ser usado
+        // para recriar/reajustar o botão quando a acessibilidade for ativada.
+    }
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        return super.onUnbind(intent)
+    }
+
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
+        // Não utilizado neste serviço: o overlay flutuante é mantido
+        // independentemente dos eventos de acessibilidade.
+    }
+
+    override fun onInterrupt() {
+        // Chamado quando o serviço de acessibilidade é desligado pelo sistema.
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -130,8 +150,6 @@ class FloatingToggleService : Service() {
         }
         super.onDestroy()
     }
-
-    override fun onBind(intent: Intent?): IBinder? = null
 
     private val handler = Handler(Looper.getMainLooper())
 
