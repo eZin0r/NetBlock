@@ -10,7 +10,8 @@ object IpPacketParser {
 
     data class PacketInfo(
         val protocol: Int,
-        val srcPort: Int
+        val srcPort: Int,
+        val dstPort: Int
     )
 
     fun parse(buffer: ByteArray, length: Int): PacketInfo? {
@@ -31,12 +32,20 @@ object IpPacketParser {
         return when (protocol) {
             PROTO_TCP -> {
                 if (length < ihl + 20) null
-                else PacketInfo(protocol, bb.short.toInt() and 0xFFFF)
+                else {
+                    val srcPort = bb.short.toInt() and 0xFFFF
+                    val dstPort = bb.short.toInt() and 0xFFFF
+                    PacketInfo(protocol, srcPort, dstPort)
+                }
             }
 
             PROTO_UDP -> {
                 if (length < ihl + 8) null
-                else PacketInfo(protocol, bb.short.toInt() and 0xFFFF)
+                else {
+                    val srcPort = bb.short.toInt() and 0xFFFF
+                    val dstPort = bb.short.toInt() and 0xFFFF
+                    PacketInfo(protocol, srcPort, dstPort)
+                }
             }
 
             else -> null

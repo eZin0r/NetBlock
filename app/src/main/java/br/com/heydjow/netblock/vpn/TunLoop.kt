@@ -2,6 +2,7 @@ package br.com.heydjow.netblock.vpn
 
 import android.content.Context
 import android.os.ParcelFileDescriptor
+import br.com.heydjow.netblock.vpn.parser.IpPacketParser
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.InterruptedIOException
@@ -27,6 +28,12 @@ class TunLoop(
         } catch (_: Exception) {}
     }
 
+    private fun isDns(packet: IpPacketParser.PacketInfo): Boolean {
+        return (packet.protocol == IpPacketParser.PROTO_TCP ||
+                packet.protocol == IpPacketParser.PROTO_UDP) &&
+                (packet.srcPort == 53 || packet.dstPort == 53)
+    }
+
     override fun run() {
         val buffer = ByteArray(32767)
 
@@ -34,7 +41,11 @@ class TunLoop(
             while (running && !Thread.currentThread().isInterrupted) {
                 val len = input.read(buffer)
                 if (len > 0) {
-                    output.write(buffer, 0, len)
+                    val packet = IpPacketParser.parse(buffer, len)
+                    if (packet != null && isDns(packet)) {
+                        output.write(buffer, 0, len)
+                    }
+                    // pacotes que não são DNS (porta 53) são descartados
                 }
             }
         } catch (e: InterruptedIOException) {

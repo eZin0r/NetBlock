@@ -26,3 +26,34 @@
 
 ### Próximos passos
 - O usuário deve ativar o serviço de acessibilidade nas Configurações do Android para o overlay ficar visível (inclusive sobre apps bloqueados).
+
+## 2026-12-03 — Frente F3 concluída: AppPicker ganha botão Salvar e persiste seleções
+
+### Alterações
+- `app/src/main/java/br/com/heydjow/netblock/ui/AppPickerAdapter.kt`
+  - Adicionado `private val selectedPackages: MutableSet<String> = mutableSetOf()` como espelho local das marcações.
+  - Adicionado `fun getSelectedPackages(): Set<String> = selectedPackages.toSet()`.
+  - `onBindViewHolder`: inicializa o espelho a partir de `FilterStatePrefs.getSelectedPackages` e mantém-no atualizado em `setOnCheckedChangeListener` (add/remove do pacote).
+- `app/src/main/res/layout/activity_app_picker.xml`
+  - Adicionado `<Button android:id="@+id/btnSaveApps" ... android:text="Salvar" />` abaixo do `RecyclerView`, com `layout_marginTop="8dp"` e estilo igual ao `btnVoltar`.
+- `app/src/main/java/br/com/heydjow/netblock/ui/AppPickerActivity.kt`
+  - Na versão ativa da classe: instancia o adapter, referencia `btnSaveApps` e, ao clicar, coleta `adapter.getSelectedPackages()`, grava em `FilterStatePrefs.setSelectedPackages(applicationContext, selectedPkgs)` e chama `finish()` (retorna ao MainActivity).
+
+### Verificação
+- `./gradlew :app:clean :app:assembleDebug` → exit code 0 (compila). Único aviso pré-existente: `TYPE_PHONE` depreciado em `FloatingToggleService.kt`.
+- `app/build/outputs/apk/debug/app-debug.apk` gerado com sucesso.
+
+### Próximos passos
+- Usar as seleções salvas em `FilterStatePrefs` no `NetBlockVpnService` para bloquear o tráfego dos apps selecionados.
+
+## 2026-12-03 — Frente F4 concluída: verificação de build completo do projeto
+
+### Verificação
+- Comando: `./gradlew :app:clean :app:assembleDebug --no-daemon`
+- Código de saída: 0 → `BUILD SUCCESSFUL`
+- 33 actionable tasks executadas
+- APK gerado: `app/build/outputs/apk/debug/app-debug.apk` (14.384.713 bytes, válido Android package)
+- Único aviso (pré-existente): `TYPE_PHONE` depreciado em `FloatingToggleService.kt:44`
+
+### Resultado
+Todo o projeto compila junto após as alterações das frentes F1, F2 e F3. Critério de pronto atingido.

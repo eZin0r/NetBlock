@@ -1,0 +1,87 @@
+.
+├── AndroidManifest.xml
+├── ic_launcher-playstore.png
+├── java
+│   └── br
+│       └── com
+│           └── heydjow
+│               └── netblock
+│                   ├── data
+│                   │   ├── DnsPrefs.kt
+│                   │   ├── FilterStatePrefs.kt
+│                   │   └── FloatingPrefs.kt
+│                   ├── model
+│                   │   ├── SelectedApp.kt
+│                   │   └── TrafficEntry.kt
+│                   ├── ui
+│                   │   ├── adapter
+│                   │   │   └── SelectedAppsAdapter.kt
+│                   │   ├── AppPickerActivity.kt
+│                   │   ├── AppPickerAdapter.kt
+│                   │   ├── FloatingToggleService.kt
+│                   │   ├── MainActivity.kt
+│                   │   └── SelectedAppsPrefs.kt
+│                   └── vpn
+│                       ├── FilterVpnService.kt
+│                       ├── NetBlockVpnService.kt
+│                       ├── parser
+│                       │   └── IpPacketParser.kt
+│                       ├── TunLoop.kt
+│                       ├── uid
+│                       │   └── UidResolver.kt
+│                       └── VpnState.kt
+└── res
+    ├── drawable
+    │   ├── cofee.png
+    │   ├── floating_bg_off.xml
+    │   ├── floating_bg_on.xml
+    │   ├── ic_block.xml
+    │   ├── ic_cup.xml
+    │   ├── ic_launcher_background.xml
+    │   ├── ic_launcher_foreground.xml
+    │   ├── ic_power.xml
+    │   └── ic_vpn.xml
+    ├── layout
+    │   ├── activity_app_picker.xml
+    │   ├── activity_main.xml
+    │   ├── floating_button.xml
+    │   ├── item_app_picker.xml
+    │   ├── item_app.xml
+    │   ├── item_selected_app.xml
+    │   └── overlay_button.xml
+    ├── mipmap-anydpi
+    ├── mipmap-anydpi-v26
+    │   ├── ic_launcher_round.xml
+    │   └── ic_launcher.xml
+    ├── mipmap-hdpi
+    │   ├── ic_launcher_foreground.webp
+    │   ├── ic_launcher_round.webp
+    │   └── ic_launcher.webp
+    ├── mipmap-mdpi
+    │   ├── ic_launcher_foreground.webp
+    │   ├── ic_launcher_round.webp
+    │   └── ic_launcher.webp
+    ├── mipmap-xhdpi
+    │   ├── ic_launcher_foreground.webp
+    │   ├── ic_launcher_round.webp
+    │   └── ic_launcher.webp
+    ├── mipmap-xxhdpi
+    │   ├── ic_launcher_foreground.webp
+    │   ├── ic_launcher_round.webp
+    │   └── ic_launcher.webp
+    ├── mipmap-xxxhdpi
+    │   ├── ic_launcher_foreground.webp
+    │   ├── ic_launcher_round.webp
+    │   └── ic_launcher.webp
+    ├── values
+    │   ├── colors.xml
+    │   ├── ic_launcher_background.xml
+    │   ├── strings.xml
+    │   └── themes.xml
+    ├── values-night
+    │   └── themes.xml
+    └── xml
+        ├── backup_rules.xml
+        └── data_extraction_rules.xml
+
+25 directories, 59 files
