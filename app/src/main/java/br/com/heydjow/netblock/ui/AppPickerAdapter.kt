@@ -24,6 +24,12 @@ class AppPickerAdapter(
     private val appList: List<ApplicationInfo> =
         apps.sortedBy { pm.getApplicationLabel(it).toString().lowercase() }
 
+    // 📦 pacotes atualmente marcados pelo usuário nesta tela
+    private val selectedPackages: MutableSet<String> = mutableSetOf()
+
+    /** Retorna os pacotes dos apps marcados no checkbox. */
+    fun getSelectedPackages(): Set<String> = selectedPackages.toSet()
+
     class VH(view: View) : RecyclerView.ViewHolder(view) {
         val icon: ImageView = view.findViewById(R.id.appIcon)
         val name: TextView = view.findViewById(R.id.appName)
@@ -53,11 +59,16 @@ class AppPickerAdapter(
         holder.check.isChecked =
             FilterStatePrefs.getSelectedPackages(context).contains(pkg)
 
+        // mantém o espelho local atualizado para leitura em massa (Salvar)
+        if (holder.check.isChecked) selectedPackages.add(pkg) else selectedPackages.remove(pkg)
+
         holder.check.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 FilterStatePrefs.addPackage(context, pkg)
+                selectedPackages.add(pkg)
             } else {
                 FilterStatePrefs.removePackage(context, pkg)
+                selectedPackages.remove(pkg)
             }
         }
 

@@ -49,6 +49,13 @@ class AppPickerActivity : Activity() {
         val apps = packageManager.getInstalledApplications(PackageManager.GET_META_DATA)
             .filter { packageManager.getLaunchIntentForPackage(it.packageName) != null }
 
-        recycler.adapter = AppPickerAdapter(this, apps)
+        val adapter = AppPickerAdapter(this, apps)
+        recycler.adapter = adapter
+
+        findViewById<Button>(R.id.btnSaveApps).setOnClickListener {
+            val selectedPkgs = adapter.getSelectedPackages()
+            FilterStatePrefs.setSelectedPackages(applicationContext, selectedPkgs)
+            finish()
+        }
     }
 }
