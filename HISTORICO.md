@@ -57,3 +57,31 @@
 
 ### Resultado
 Todo o projeto compila junto após as alterações das frentes F1, F2 e F3. Critério de pronto atingido.
+
+## 2026-12-06 — Frente O2 concluída: TunLoop filtra porta 53 antes do parsing completo
+
+### Alterações
+- `app/src/main/java/br/com/heydjow/netblock/vpn/TunLoop.kt`
+  - Adicionado `isDnsFastPath(buffer, len)`: verifica nos bytes brutos que o pacote é IPv4 (versão == 4), protocolo TCP (6) ou UDP (17), e que a porta de origem ou destino (big-endian, respeitando o IHL do cabeçalho IP) é 53.
+  - Pacotes não-DNS, não-IPv4 ou TCP/UDP inválidos são descartados imediatamente, sem chamar `IpPacketParser.parse()` e sem alocar `PacketInfo`.
+  - Pacotes DNS (porta 53) são repassados diretamente via `output.write(buffer, 0, len)`.
+  - Loop mantido com `input.read(buffer)` bloqueante (não é busy-wait); buffer `ByteArray(32767)` reutilizável; zero alocações dentro do `while`.
+  - Removido `isDns(PacketInfo)` (não mais necessário).
+
+### Verificação
+- `./gradlew :app:compileDebugKotlin` → exit code 0 (BUILD SUCCESSFUL); `TunLoop.class` gerado. Único aviso (pré-existente): `TYPE_PHONE` depreciado em `FloatingToggleService.kt`.
+
+## 2026-12-06 — Frente O1 concluída: FloatingToggleService elimina polling de 1 segundo
+
+### Alterações
+- `app/src/main/java/br/com/heydjow/netblock/ui/FloatingToggleService.kt`
+  - Removido `handler.postDelayed(runnable, 1_000)`, o `Runnable runnable` e a instância `Handler(Looper.getMainLooper())` que acordavam a CPU a cada segundo.
+  - Adicionado `private val vpnStateReceiver = object : BroadcastReceiver()` que chama `updateState()` ao receber `NetBlockVpnService.ACTION_VPN_STATE`.
+  - Receiver registrado em `onCreate()` (`IntentFilter(ACTION_VPN_STATE)`, `Context.RECEIVER_EXPORTED`) e desregistrado em `onDestroy()` (try/catch defensivo).
+  - `updateState()` chamado uma vez em `onCreate()` para definir o estado inicial do botão.
+  - Mantida toda a lógica existente: `setupTouch()` (toque/arrasto), salvamento de posição em `FloatingPrefs`, clique que inicia/para VPN e alterna filtro (`NetBlockVpnService.start/restart`, `FilterStatePrefs.toggle`), atualização visual (`floating_bg_on` / `floating_bg_off`).
+  - Removidos imports não mais usados (`Handler`, `Looper`).
+
+### Verificação
+- `./gradlew :app:assembleDebug --no-daemon` → exit code 0 (BUILD SUCCESSFUL); `app-debug.apk` gerado (14.3 MB).
+- Critério de pronto: não há mais `postDelayed` nem polling periódico; o visual é atualizado via broadcast quando o estado da VPN muda; sintaxe Kotlin correta.

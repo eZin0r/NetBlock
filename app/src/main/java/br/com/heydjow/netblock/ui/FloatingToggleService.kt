@@ -2,11 +2,12 @@ package br.com.heydjow.netblock.ui
 
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.PixelFormat
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import android.util.Log
 import android.view.*
 import android.view.accessibility.AccessibilityEvent
@@ -15,7 +16,6 @@ import br.com.heydjow.netblock.data.FilterStatePrefs
 import br.com.heydjow.netblock.data.FloatingPrefs
 import br.com.heydjow.netblock.vpn.NetBlockVpnService
 import br.com.heydjow.netblock.vpn.VpnState
-import java.util.Locale
 import kotlin.math.abs
 
 class FloatingToggleService : AccessibilityService() {
@@ -28,6 +28,13 @@ class FloatingToggleService : AccessibilityService() {
     private var startY = 0
     private var touchX = 0f
     private var touchY = 0f
+
+    /** Receiver reativo: atualiza o visual do botão quando o estado da VPN muda. */
+    private val vpnStateReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            updateState()
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -56,7 +63,14 @@ class FloatingToggleService : AccessibilityService() {
         setupTouch()
 
         windowManager.addView(button, params)
-        handler.post(runnable)
+
+        // Estado inicial do botão + registro do receiver reativo (sem polling).
+        updateState()
+        registerReceiver(
+            vpnStateReceiver,
+            IntentFilter(NetBlockVpnService.ACTION_VPN_STATE),
+            Context.RECEIVER_EXPORTED
+        )
     }
 
     override fun onServiceConnected() {
@@ -145,18 +159,15 @@ class FloatingToggleService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        // Desregistra o receiver antes de destruir a view.
+        try {
+            unregisterReceiver(vpnStateReceiver)
+        } catch (e: IllegalArgumentException) {
+            // Receiver já não estava registrado.
+        }
         if (::button.isInitialized) {
             windowManager.removeView(button)
         }
         super.onDestroy()
-    }
-
-    private val handler = Handler(Looper.getMainLooper())
-
-    private val runnable = object : Runnable {
-        override fun run() {
-            updateState()
-            handler.postDelayed(this, 1_000)
-        }
     }
 }
