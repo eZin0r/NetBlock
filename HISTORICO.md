@@ -221,3 +221,25 @@ Todo o projeto compila junto após as alterações das frentes F1, F2 e F3. Crit
 ### Commit
 - `d6b8671 feat: conclui modernizacao UI e corrige warnings de build`
 
+## 2026-12-06 — Frente W3 concluída: correção de crash no Tab S6
+
+### Problema
+O app não rodava no Tab S6. Dois erros sequenciais:
+
+1. **Theme.AppCompat ausente**: `MainActivity` estende `AppCompatActivity` mas o tema não estava declarado no `AndroidManifest.xml` (faltava `android:theme="@style/Theme.NetBlock"` na tag `<application>`). Isso causava `IllegalStateException: You need to use a Theme.AppCompat theme (or descendant) with this activity.`
+
+2. **Permissão de overlay ausente**: `FloatingToggleService` era iniciado incondicionalmente em `MainActivity.onCreate()`, mas a permissão `SYSTEM_ALERT_WINDOW` não havia sido concedida pelo usuário. Isso causava `BadTokenException: permission denied for window type 2038` ao tentar adicionar a view do overlay ao `WindowManager`.
+
+### Alterações
+- `app/src/main/AndroidManifest.xml`: adicionado `android:theme="@style/Theme.NetBlock"` na tag `<application>`.
+- `app/src/main/java/br/com/heydjow/netblock/ui/MainActivity.kt`: `startService(FloatingToggleService)` só é chamado se `Settings.canDrawOverlays(this)` retornar true.
+
+### Verificação
+- `./gradlew :app:clean :app:assembleDebug --no-daemon` → exit code 0 (BUILD SUCCESSFUL).
+- APK instalado no Tab S6 (SM_X610, serial RX2XA024KBN) via `adb-manager`.
+- App lançado com `am start -n br.com.heydjow.netblock/.ui.MainActivity` → processo ativo (PID 17291), sem erros de runtime.
+- **Nota:** O botão flutuante (overlay) não aparece até que o usuário conceda a permissão "Exibir sobre outros apps" nas configurações do Android.
+
+### Commit
+- `5af85ef fix: app nao rodava no Tab S6 - tema AppCompat e permissao de overlay`
+

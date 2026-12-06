@@ -40,15 +40,21 @@ Todas as frentes concluídas e projeto compilado com `BUILD SUCCESSFUL`. APK ins
 - Botão Salvar, Selecionar todos / Limpar, feedback visual em tempo real.
 - Verificação: `mergeDebugResources` sem erros; BUILD SUCCESSFUL (após correções V6).
 
+### Frente W3 — Correção de crash no dispositivo (Tab S6) — CONCLUÍDA
+- `AndroidManifest.xml`: adicionado `android:theme="@style/Theme.NetBlock"` na tag `<application>` (o tema não estava sendo aplicado, causando `IllegalStateException: You need to use a Theme.AppCompat theme` ao iniciar `AppCompatActivity`).
+- `MainActivity.kt`: `startService(FloatingToggleService)` só é chamado se `Settings.canDrawOverlays(this)` for true, evitando `BadTokenException: permission denied for window type 2038` quando a permissão `SYSTEM_ALERT_WINDOW` não foi concedida pelo usuário.
+- Verificação: app instalado e rodando no Tab S6 sem erros de runtime.
+
 ### Frente V6 — Build final de integração — CONCLUÍDA
 - `./gradlew :app:clean :app:assembleDebug --no-daemon` → BUILD SUCCESSFUL (código 0).
 - APK: `app/build/outputs/apk/debug/app-debug.apk` (~14,4 MB).
 - 4 erros menores de sintaxe corrigidos (`setNavigationOnClickListener`, `setHasFixedSize`, visibilidade de `apps`).
 
-### Instalação — Tab S6 — CONCLUÍDA
+### Instalação — Tab S6 — CONCLUÍDA (APP RODANDO)
 - APK instalado via `adb-manager run --prefer RX2XA024KBN` (SM_X610, Galaxy Tab S6).
 - `install -r app-debug.apk` → Success.
-- Pacote `br.com.heydjow.netblock` confirmado instalado no dispositivo.
+- App lançado com `am start -n br.com.heydjow.netblock/.ui.MainActivity` → processo ativo (PID 17291), sem erros de runtime.
+- **Nota:** O botão flutuante (overlay) não aparece até que o usuário conceda a permissão "Exibir sobre outros apps" (SYSTEM_ALERT_WINDOW) em: Configurações > Apps > NetBlock > Exibir sobre outros apps. Isso é um requisito do Android, não um bug do app.
 
 ### Próximos passos (pendentes)
 - Usar as seleções salvas em `FilterStatePrefs` no `NetBlockVpnService` para bloquear o tráfego dos apps selecionados (já implementado parcialmente: `addAllowedApplication` para bloqueados, `addDisallowedApplication` para não bloqueados).
