@@ -1,22 +1,26 @@
-# Estado do Projeto — NetBlock (Otimização de Bateria)
+# Estado do Projeto — NetBlock (Modernização UI + Correção Warnings)
 
 ## Contexto
-O usuário reporta consumo excessivo de bateria. Pontos críticos identificados:
+O usuário quer:
+1. Resolver os 3 warnings do build (package attribute, permissão duplicada, TYPE_PHONE depreciado)
+2. Modernizar a aparência do app: mais moderno, responsivo para mobile e tablets, intuitivo e simples para qualquer pessoa
 
-| # | Problema | Arquivo | Impacto |
-|---|----------|---------|---------|
-| 1 | Polling de 1s via handler.postDelayed chamando updateState() | FloatingToggleService.kt | Acorda CPU a cada segundo |
-| 2 | TunLoop faz parsing IP de cada pacote do TUN | TunLoop.kt | CPU ativa por pacote |
-| 3 | getInstalledPackages() toda reinicialização de VPN | NetBlockVpnService.kt | Operação pesada repetida |
-| 4 | Logs Log.e/Log.d em produção | Vários | Desperdício de I/O e CPU |
+## Warnings a resolver
+| # | Warning | Arquivo | Linha |
+|---|---------|---------|-------|
+| 1 | `package` attribute no AndroidManifest (não mais suportado; namespace está no build.gradle.kts) | AndroidManifest.xml | root tag |
+| 2 | Permissão `FOREGROUND_SERVICE` declarada duplicadamente | AndroidManifest.xml | linhas 9 e 21 |
+| 3 | `TYPE_PHONE` depreciado (Java) | FloatingToggleService.kt | linha 51 |
 
-## Frentes de otimização
+## Frentes de trabalho (arquivos exclusivos)
 | Frente | Objetivo | Arquivos exclusivos | Status |
 |--------|----------|---------------------|--------|
-| O1 | Eliminar polling 1s no FloatingToggleService; usar broadcast receiver reativo | FloatingToggleService.kt | PENDENTE |
-| O2 | Otimizar TunLoop: reduzir parsing desnecessário, buffer adequado | TunLoop.kt | CONCLUÍDA |
-| O3 | Cachear lista de apps no NetBlockVpnService; evitar getInstalledPackages repetido | NetBlockVpnService.kt | PENDENTE |
-| O4 | Build completo assembleDebug após otimizações | (integração) | PENDENTE |
+| W1 | Corrigir warnings do build | AndroidManifest.xml, FloatingToggleService.kt (apenas TYPE_PHONE) | PENDENTE |
+| D2 | Design system moderno (cores, temas, tipografia, shapes) | values/themes.xml, values/colors.xml, values-night/themes.xml | PENDENTE |
+| D3 | MainActivity moderna e responsiva | MainActivity.kt, activity_main.xml | PENDENTE |
+| D4 | Botão flutuante moderno (overlay) | floating_button.xml, drawables do botão | PENDENTE |
+| D5 | AppPickerActivity moderna e responsiva | AppPickerActivity.kt, activity_app_picker.xml, item_app_picker.xml (+ strings/colors/drawable de suporte e layout-w600dp) | CONCLUÍDA (XMLs válidos) |
+| V6 | Build completo de verificação | (integração) | PENDENTE |
 
 ## PIDs
 Controlados em `.subagents/`. Verificar `grep -l '^STATUS=RUNNING'` antes de encerrar.

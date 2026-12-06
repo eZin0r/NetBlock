@@ -98,3 +98,47 @@ Todo o projeto compila junto após as alterações das frentes F1, F2 e F3. Crit
 ### Verificação
 - `./gradlew :app:assembleDebug --no-daemon` → exit code 0 (BUILD SUCCESSFUL); `app-debug.apk` gerado (14.3 MB).
 - Critério de pronto: não há mais `postDelayed` nem polling periódico; o visual é atualizado via broadcast quando o estado da VPN muda; sintaxe Kotlin correta.
+
+## 2026-12-06 — Frente D4 concluída: botão flutuante com visual moderno
+
+### Alterações
+- `app/src/main/res/layout/floating_button.xml`
+  - Redesenhado: ImageView 60dp x 60dp (toque fácil), elevation 8dp (sombra sobre outros apps), padding 14dp, ícone centralizado (centerInside), tint branco, contentDescription de acessibilidade.
+- `app/src/main/res/drawable/floating_bg_on.xml`
+  - Retângulo arredondado (raio 16dp), gradiente verde vibrante (#00E676 → #00C853), traço #00893F (estado ATIVO: filtro ligado + VPN ativa).
+- `app/src/main/res/drawable/floating_bg_off.xml`
+  - Retângulo arredondado (raio 16dp), gradiente cinza/azul claro suave (#CFD8DC → #B0BEC5), traço #78909C (estado INATIVO).
+- `app/src/main/res/drawable/ic_cup.xml`
+  - Ícone escudo (proteção/bloqueio) preenchido, vetor 24dp, viewport 24x24.
+- Estados ativo/inativo claramente diferenciados por cor. `FloatingToggleService.kt` não foi alterado (mantido `setBackgroundResource`).
+
+### Verificação
+- Os 4 XMLs são bem-formados e analisados pelo AAPT sem erros.
+- `./gradlew :app:assembleDebug` falha por problemas PRE-EXISTENTES FORA deste escopo (`values-night/themes.xml` referencia `@drawable/ic_launcher` e temas referenciam attrs Material3 ausentes). Nenhum erro reportado contra os 4 XMLs desta frente.
+
+## 2026-12-06 — Frente D5 concluída: AppPicker moderna e responsiva (mobile + tablet)
+
+### Alterações
+- `app/src/main/java/br/com/heydjow/netblock/ui/AppPickerActivity.kt`
+  - Reescrito como `AppCompatActivity` com `MaterialToolbar` (título "Selecionar apps para bloquear" + ícone de voltar).
+  - `RecyclerView` com `LinearLayoutManager` (mobile) / `GridLayoutManager(2)` (tablets ≥600dp).
+  - Botão "Salvar" persiste seleções via `FilterStatePrefs.setSelectedPackages()` e finaliza a activity.
+  - Botões "Selecionar todos" / "Limpar seleção" atualizam `FilterStatePrefs` + `notifyDataSetChanged()`.
+  - Feedback visual em tempo real: botão Salvar habilitado/verde quando há seleção, desabilitado/cinza caso contrário (via `OnSharedPreferenceChangeListener` no `netblock_prefs`); toasts de confirmação.
+- `app/src/main/res/layout/activity_app_picker.xml`
+  - `ConstraintLayout` com `MaterialToolbar`, texto explicativo, linha "Selecionar todos / Limpar", `RecyclerView` ocupando o restante e botão "Salvar" grande fixo no fundo (minHeight 52dp).
+- `app/src/main/res/layout-w600dp/activity_app_picker.xml` (novo)
+  - Mesma tela centralizada com largura máxima (920dp) para tablets.
+- `app/src/main/res/layout/item_app_picker.xml`
+  - Item: ícone do app 32dp à esquerda, nome do app (1 linha, ellipsize), `CheckBox` à direita; `minHeight="48dp"`, background com ripple + fundo suto ao selecionar, `buttonTint` verde.
+- `app/src/main/res/drawable/item_app_picker_background.xml` (novo)
+  - Selector com ripple e estado ativado (`netblock_item_selected`).
+- `app/src/main/res/values/strings.xml`, `app/src/main/res/values/colors.xml`
+  - Strings e cores do AppPicker em PT-BR.
+
+### Verificação
+- `mergeDebugResources` passou sem erros em nenhum XML da frente (incluindo `layout-w600dp`).
+- `./gradlew :app:assembleDebug` não chega a compilar Kotlin por problema PRE-EXISTENTE FORA do escopo D5 (`themes.xml` referencia `@drawable/ic_launcher` e attrs `shapeAppearance*`/`ShapeAppearance.Material3.*` do Material 1.13.0 não resolvidos — documentado na frente D4 e no TODO.md). Sintaxe Kotlin revisada manualmente.
+
+### Próximos passos
+- Usar as seleções salvas em `FilterStatePrefs` no `NetBlockVpnService` para bloquear o tráfego dos apps selecionados.

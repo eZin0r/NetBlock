@@ -1,4 +1,17 @@
-<resources><string name="app_name">NetBlock</string>
+<resources>
+    <string name="app_name">NetBlock</string>
     <string name="remove">Remover</string>
-    <string name="app_icon">icon</string>
+    <string name="app_icon">Ícone do app</string>
+
+    <!-- AppPicker -->
+    <string name="app_picker_title">Selecionar apps para bloquear</string>
+    <string name="app_picker_subtitle">Escolha quais apps terão internet bloqueada quando o NetBlock estiver ativo</string>
+    <string name="app_picker_save">Salvar</string>
+    <string name="app_picker_back">Voltar</string>
+    <string name="app_picker_select_all">Selecionar todos</string>
+    <string name="app_picker_clear">Limpar seleção</string>
+    <string name="app_picker_toast_none">Nenhum app selecionado</string>
+    <string name="app_picker_toast_saved">Seleções salvas</string>
+    <string name="app_picker_toast_selected_all">Todos os apps selecionados</string>
+    <string name="app_picker_toast_cleared">Seleção limpa</string>
 </resources>

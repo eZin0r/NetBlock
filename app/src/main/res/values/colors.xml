@@ -1,5 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Cores base -->
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- AppPicker (cores existentes mantidas) -->
+    <color name="netblock_primary">#1DB954</color>
+    <color name="netblock_item_selected">#E8F5E9</color>
+    <color name="netblock_text_secondary">#6B6B6B</color>
+
+    <!-- Paleta Material Design 3 - Tema Claro -->
+    <!-- Primary: indigo moderno -->
+    <color name="colorPrimary">#FF6366F1</color>
+    <color name="colorPrimaryContainer">#FFE0E7FF</color>
+    <color name="colorOnPrimary">#FFFFFFFF</color>
+
+    <!-- Secondary -->
+    <color name="colorSecondary">#FF64748B</color>
+    <color name="colorSecondaryContainer">#FFF1F5F9</color>
+    <color name="colorOnSecondary">#FFFFFFFF</color>
+
+    <!-- Tertiary: destaque -->
+    <color name="colorTertiary">#FF0EA5E9</color>
+    <color name="colorTertiaryContainer">#FFCCFBF1</color>
+    <color name="colorOnTertiary">#FFFFFFFF</color>
+
+    <!-- Background e Surface -->
+    <color name="colorBackground">#FFFFFAFB</color>
+    <color name="colorSurface">#FFFFFFFF</color>
+    <color name="colorOnBackground">#FF0F172A</color>
+    <color name="colorOnSurface">#FF0F172A</color>
+
+    <!-- Surface variant -->
+    <color name="colorOnSurfaceVariant">#FF334155</color>
+
+    <!-- Error -->
+    <color name="colorError">#FFEF4444</color>
+    <color name="colorErrorContainer">#FFFEE2E2</color>
+    <color name="colorOnError">#FFFFFFFF</color>
+
+    <!-- Estados do botão flutuante (ativo/inativo) -->
+    <color name="fabActive">#FF6366F1</color>
+    <color name="fabActiveContainer">#FFE0E7FF</color>
+    <color name="fabInactive">#FF94A3B8</color>
+    <color name="fabInactiveContainer">#FFF8FAFC</color>
+    <color name="fabOnActive">#FFFFFFFF</color>
+    <color name="fabOnInactive">#FF64748B</color>
 </resources>
