@@ -21,7 +21,8 @@
     <application
         android:label="NetBlock"
         android:allowBackup="false"
-        android:supportsRtl="true">
+        android:supportsRtl="true"
+        android:theme="@style/Theme.NetBlock">
 
         <!-- Activity principal -->
         <activity

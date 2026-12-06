@@ -76,7 +76,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        startService(Intent(this, FloatingToggleService::class.java))
+        // Inicia o serviço de acessibilidade (overlay) apenas se a permissão de overlay foi concedida.
+        // O usuário precisa conceder SYSTEM_ALERT_WINDOW nas configurações para o botão flutuante aparecer.
+        if (android.provider.Settings.canDrawOverlays(this)) {
+            startService(Intent(this, FloatingToggleService::class.java))
+        }
         vpnState = NetBlockVpnService.state
         updateVpnUi()
         loadSelectedApps()
