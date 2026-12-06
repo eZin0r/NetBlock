@@ -28,10 +28,30 @@ class TunLoop(
         } catch (_: Exception) {}
     }
 
-    private fun isDns(packet: IpPacketParser.PacketInfo): Boolean {
-        return (packet.protocol == IpPacketParser.PROTO_TCP ||
-                packet.protocol == IpPacketParser.PROTO_UDP) &&
-                (packet.srcPort == 53 || packet.dstPort == 53)
+    /**
+     * Filtragem rápida nos bytes brutos antes de qualquer parsing completo.
+     * Retorna true apenas para pacotes IPv4 TCP/UDP com porta 53 (origem ou destino).
+     * Não aloca objetos: lê direto do buffer bruto.
+     */
+    private fun isDnsFastPath(buffer: ByteArray, len: Int): Boolean {
+        if (len < 20) return false
+
+        val versionIhl = buffer[0].toInt() and 0xFF
+        if (versionIhl shr 4 != 4) return false // não é IPv4
+
+        val ihl = (versionIhl and 0x0F) * 4 // tamanho do cabeçalho IP em bytes
+        if (len < ihl + 4) return false // não há espaço para as duas portas
+
+        val protocol = buffer[9].toInt() and 0xFF
+        if (protocol != IpPacketParser.PROTO_TCP && protocol != IpPacketParser.PROTO_UDP) {
+            return false // não é TCP nem UDP: descarta sem parse
+        }
+
+        // portas em big-endian: origem em ihl, destino em ihl + 2
+        val srcPort = ((buffer[ihl].toInt() and 0xFF) shl 8) or (buffer[ihl + 1].toInt() and 0xFF)
+        val dstPort = ((buffer[ihl + 2].toInt() and 0xFF) shl 8) or (buffer[ihl + 3].toInt() and 0xFF)
+
+        return srcPort == 53 || dstPort == 53
     }
 
     override fun run() {
@@ -39,14 +59,11 @@ class TunLoop(
 
         try {
             while (running && !Thread.currentThread().isInterrupted) {
-                val len = input.read(buffer)
-                if (len > 0) {
-                    val packet = IpPacketParser.parse(buffer, len)
-                    if (packet != null && isDns(packet)) {
-                        output.write(buffer, 0, len)
-                    }
-                    // pacotes que não são DNS (porta 53) são descartados
+                val len = input.read(buffer) // bloqueante, não é busy-wait
+                if (len > 0 && isDnsFastPath(buffer, len)) {
+                    output.write(buffer, 0, len) // repasse direto, sem alocar PacketInfo
                 }
+                // pacotes que não são DNS (porta 53) são descartados
             }
         } catch (e: InterruptedIOException) {
             // ✅ encerramento normal da VPN
