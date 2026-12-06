@@ -265,4 +265,21 @@ A lista de apps para bloquear (`AppPickerActivity`) tinha itens muito pequenos e
 ### Commit
 - `3a687ff feat(UI1): itens da lista de apps maiores e mais visíveis`
 
+## 2026-12-06 — Frente UI3 concluída: itens da lista ainda maiores para tablets
+
+### Alterações
+- `app/src/main/res/layout-w600dp/item_app_picker.xml`
+  - Ícone: 48dp → 64dp
+  - Texto: 18sp → 22sp (bold)
+  - minHeight: 60dp → 80dp
+  - Padding: 20dp/16dp → 24dp/20dp
+
+### Verificação
+- `./gradlew :app:clean :app:assembleDebug --no-daemon` → exit code 0 (BUILD SUCCESSFUL).
+- App instalado e rodando no Tab S6 (SM_X610, serial RX2XA024KBN).
+- AppPickerActivity mostrando grid de 2 colunas com itens grandes e fáceis de tocar.
+
+### Commit
+- `f37d739 feat(UI3): itens da lista ainda maiores para tablets`
+
 

@@ -50,6 +50,10 @@ Todas as frentes concluídas e projeto compilado com `BUILD SUCCESSFUL`. APK ins
 - `layout-w600dp/item_app_picker.xml` (novo): ícone 56dp, texto 20sp, minHeight 72dp, padding 24dp/20dp para tablets
 - Verificação: BUILD SUCCESSFUL; app rodando no Tab S6 sem erros de runtime.
 
+### Frente UI3 — Itens da lista ainda maiores para tablets — CONCLUÍDA
+- `layout-w600dp/item_app_picker.xml`: ícone 64dp, texto 22sp, minHeight 80dp, padding 24dp/20dp
+- Verificação: BUILD SUCCESSFUL; AppPickerActivity mostrando grid de 2 colunas com itens grandes no Tab S6.
+
 ### Frente V6 — Build final de integração — CONCLUÍDA
 - `./gradlew :app:clean :app:assembleDebug --no-daemon` → BUILD SUCCESSFUL (código 0).
 - APK: `app/build/outputs/apk/debug/app-debug.apk` (~14,4 MB).
