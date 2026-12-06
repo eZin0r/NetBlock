@@ -14,7 +14,7 @@ import br.com.heydjow.netblock.data.FilterStatePrefs
 import br.com.heydjow.netblock.model.SelectedApp
 
 class SelectedAppsAdapter(
-    private val apps: MutableList<SelectedApp>
+    val apps: MutableList<SelectedApp>
 ) : RecyclerView.Adapter<SelectedAppsAdapter.VH>() {
 
     class VH(view: View) : RecyclerView.ViewHolder(view) {

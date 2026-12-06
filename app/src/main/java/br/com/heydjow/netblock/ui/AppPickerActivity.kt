@@ -52,7 +52,7 @@ class AppPickerActivity : AppCompatActivity() {
         setSupportActionBar(toolbar)
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setDisplayShowHomeEnabled(true)
-        toolbar.navigationOnClickListener = { finish() }
+        toolbar.setNavigationOnClickListener { finish() }
 
         btnSaveApps = findViewById(R.id.btnSaveApps)
         btnSelectAll = findViewById(R.id.btnSelectAll)
@@ -66,7 +66,7 @@ class AppPickerActivity : AppCompatActivity() {
         } else {
             LinearLayoutManager(this)
         }
-        recycler.hasFixedSize = true
+        recycler.setHasFixedSize(true)
 
         // Carrega apps com ícone de launcher (filtra apps sem atividade)
         val pm: PackageManager = packageManager
