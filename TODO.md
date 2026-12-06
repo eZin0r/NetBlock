@@ -27,5 +27,11 @@
 - Zero alocações dentro do `while`; `input.read(buffer)` mantido bloqueante; buffer `ByteArray(32767)` reutilizável.
 - Verificação: `./gradlew :app:compileDebugKotlin` → exit code 0 (BUILD SUCCESSFUL); `TunLoop.class` gerado.
 
+### Frente O3 — Cache da lista de apps instalados em NetBlockVpnService — CONCLUÍDA
+- `NetBlockVpnService.kt`: adicionada propriedade `private var installedPackagesCache: Set<String>? = null`.
+- `startVpn()`: reusa o cache quando não nulo; caso contrário chama `packageManager.getInstalledPackages(0)` uma única vez e armazena no cache (`also`). A lista `allowed` continua sendo construída a partir do cache (filtro ativado: bloqueados → `addAllowedApplication`, não bloqueados → `addDisallowedApplication`; filtro desativado: todos → `addDisallowedApplication` bypass).
+- `stopVpn()` e `onDestroy()`: invalidam o cache (`installedPackagesCache = null`) para recarregar na próxima inicialização.
+- Verificação: `TMPDIR="$PWD/tmp" ./gradlew :app:assembleDebug -Pkotlin.incremental=false --offline -q` → exit code 0; `app-debug.apk` gerado (14.3 MB).
+
 ### Próximos passos (pendentes)
 - Usar as seleções salvas em `FilterStatePrefs` no `NetBlockVpnService` para bloquear/tráfego dos apps selecionados.

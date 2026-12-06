@@ -58,6 +58,19 @@
 ### Resultado
 Todo o projeto compila junto após as alterações das frentes F1, F2 e F3. Critério de pronto atingido.
 
+## 2026-12-06 — Frente O3 concluída: cache da lista de apps instalados em NetBlockVpnService
+
+### Alterações
+- `app/src/main/java/br/com/heydjow/netblock/vpn/NetBlockVpnService.kt`
+  - Adicionada propriedade `private var installedPackagesCache: Set<String>? = null`.
+  - `startVpn()`: reusa o cache quando não nulo; caso contrário chama `packageManager.getInstalledPackages(0)` uma única vez e armazena no cache (`also`). A lista `allowed` continua sendo construída a partir do cache, mantendo o comportamento correto (filtro ativado: bloqueados → `addAllowedApplication`, não bloqueados → `addDisallowedApplication`; filtro desativado: todos → `addDisallowedApplication` bypass).
+  - `stopVpn()` e `onDestroy()`: invalidam o cache (`installedPackagesCache = null`) para recarregar a lista atualizada na próxima inicialização.
+
+### Verificação
+- `TMPDIR="$PWD/tmp" ./gradlew :app:assembleDebug -Pkotlin.incremental=false --offline -q` → exit code 0 (BUILD SUCCESSFUL).
+- APK gerado: `app/build/outputs/apk/debug/app-debug.apk` (14.3 MB).
+- `getInstalledPackages()` não é chamado mais do que uma vez por inicialização de VPN; cache invalidado em `stopVpn()` e `onDestroy()`.
+
 ## 2026-12-06 — Frente O2 concluída: TunLoop filtra porta 53 antes do parsing completo
 
 ### Alterações
