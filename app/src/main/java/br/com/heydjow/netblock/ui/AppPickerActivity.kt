@@ -60,7 +60,8 @@ class AppPickerActivity : AppCompatActivity() {
         recycler = findViewById(R.id.recyclerApps)
 
         // Tablet: grid de 2 colunas; mobile: lista simples
-        val isTablet = resources.configuration.screenWidthDp >= TABLET_MIN_WIDTH_DP
+        // Usa smallestScreenWidthDp para funcionar corretamente em retrato e paisagem
+        val isTablet = resources.configuration.smallestScreenWidthDp >= TABLET_MIN_WIDTH_DP
         recycler.layoutManager = if (isTablet) {
             GridLayoutManager(this, 2)
         } else {
