@@ -45,6 +45,11 @@ Todas as frentes concluídas e projeto compilado com `BUILD SUCCESSFUL`. APK ins
 - `MainActivity.kt`: `startService(FloatingToggleService)` só é chamado se `Settings.canDrawOverlays(this)` for true, evitando `BadTokenException: permission denied for window type 2038` quando a permissão `SYSTEM_ALERT_WINDOW` não foi concedida pelo usuário.
 - Verificação: app instalado e rodando no Tab S6 sem erros de runtime.
 
+### Frente UI1 — Itens da lista de apps maiores e mais visíveis — CONCLUÍDA
+- `item_app_picker.xml`: ícone 48dp (era 32dp), texto 18sp (era 16sp), minHeight 60dp (era 48dp), padding 20dp/16dp
+- `layout-w600dp/item_app_picker.xml` (novo): ícone 56dp, texto 20sp, minHeight 72dp, padding 24dp/20dp para tablets
+- Verificação: BUILD SUCCESSFUL; app rodando no Tab S6 sem erros de runtime.
+
 ### Frente V6 — Build final de integração — CONCLUÍDA
 - `./gradlew :app:clean :app:assembleDebug --no-daemon` → BUILD SUCCESSFUL (código 0).
 - APK: `app/build/outputs/apk/debug/app-debug.apk` (~14,4 MB).
@@ -53,7 +58,7 @@ Todas as frentes concluídas e projeto compilado com `BUILD SUCCESSFUL`. APK ins
 ### Instalação — Tab S6 — CONCLUÍDA (APP RODANDO)
 - APK instalado via `adb-manager run --prefer RX2XA024KBN` (SM_X610, Galaxy Tab S6).
 - `install -r app-debug.apk` → Success.
-- App lançado com `am start -n br.com.heydjow.netblock/.ui.MainActivity` → processo ativo (PID 17291), sem erros de runtime.
+- App lançado com `am start -n br.com.heydjow.netblock/.ui.MainActivity` → processo ativo, sem erros de runtime.
 - **Nota:** O botão flutuante (overlay) não aparece até que o usuário conceda a permissão "Exibir sobre outros apps" (SYSTEM_ALERT_WINDOW) em: Configurações > Apps > NetBlock > Exibir sobre outros apps. Isso é um requisito do Android, não um bug do app.
 
 ### Próximos passos (pendentes)

@@ -243,3 +243,26 @@ O app não rodava no Tab S6. Dois erros sequenciais:
 ### Commit
 - `5af85ef fix: app nao rodava no Tab S6 - tema AppCompat e permissao de overlay`
 
+## 2026-12-06 — Frente UI1 concluída: itens da lista de apps maiores e mais visíveis
+
+### Problema
+A lista de apps para bloquear (`AppPickerActivity`) tinha itens muito pequenos e com pouca visibilidade em mobile, dificultando o uso por qualquer pessoa.
+
+### Alterações
+- `app/src/main/res/layout/item_app_picker.xml`
+  - Ícone: 32dp → 48dp
+  - Texto do nome do app: 16sp → 18sp (bold)
+  - minHeight: 48dp → 60dp (melhor área de toque)
+  - Padding: 20dp/16dp (mais espaçamento interno)
+- `app/src/main/res/layout-w600dp/item_app_picker.xml` (novo)
+  - Ícone: 56dp, texto: 20sp, minHeight: 72dp, padding: 24dp/20dp (tablets)
+
+### Verificação
+- `./gradlew :app:clean :app:assembleDebug --no-daemon` → exit code 0 (BUILD SUCCESSFUL).
+- APK instalado no Tab S6 (SM_X610, serial RX2XA024KBN) via `adb-manager`.
+- App lançado com `am start -n br.com.heydjow.netblock/.ui.MainActivity` → processo ativo (PID 17797), sem erros de runtime.
+
+### Commit
+- `3a687ff feat(UI1): itens da lista de apps maiores e mais visíveis`
+
+
