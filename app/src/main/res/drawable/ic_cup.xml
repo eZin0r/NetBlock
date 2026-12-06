@@ -4,31 +4,9 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
 
+    <!-- Ícone de escudo (proteção/bloqueio) — line art simples, preenchido -->
     <path
-        android:fillColor="#000000"
-        android:pathData="
-            M18,6
-            h1
-            a3,3 0 0 1 0,6
-            h-1
-            v2
-            a4,4 0 0 1 -4,4
-            h-6
-            a4,4 0 0 1 -4,-4
-            v-8
-            h14
-            z
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,1 L4,5 L4,16 C4,18 6,20 9,20 L12,22 L15,20 C18,20 20,18 20,16 L20,5 L12,1 Z" />
 
-            M18,8
-            h1
-            a1,1 0 0 1 0,2
-            h-1
-            z
-
-            M6,20
-            h12
-            v2
-            h-12
-            z
-        "/>
 </vector>
