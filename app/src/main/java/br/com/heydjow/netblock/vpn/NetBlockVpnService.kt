@@ -23,6 +23,7 @@ class NetBlockVpnService : VpnService() {
 
     private var tun: ParcelFileDescriptor? = null
     private var thread: Thread? = null
+    private var installedPackagesCache: Set<String>? = null
 
     enum class VpnState {
         STOPPED,
@@ -94,9 +95,12 @@ class NetBlockVpnService : VpnService() {
             .addDnsServer("1.1.1.1")
             .addDnsServer("8.8.8.8")
 
-        val allApps = packageManager.getInstalledPackages(0)
-            .map { it.packageName }
-            .toSet()
+        val allApps = installedPackagesCache ?: run {
+            packageManager.getInstalledPackages(0)
+                .map { it.packageName }
+                .toSet()
+                .also { installedPackagesCache = it }
+        }
 
         var allowed = allApps
 
@@ -139,6 +143,7 @@ class NetBlockVpnService : VpnService() {
     }
 
     override fun onDestroy() {
+        installedPackagesCache = null
         thread?.interrupt()
         tun?.close()
         super.onDestroy()
@@ -158,6 +163,7 @@ class NetBlockVpnService : VpnService() {
 
         thread = null
         tun = null
+        installedPackagesCache = null
         state = VpnState.STOPPED
         notifyState()
         updateNotification()
