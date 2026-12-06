@@ -176,3 +176,48 @@ Todo o projeto compila junto após as alterações das frentes F1, F2 e F3. Crit
 
 ### Commit
 - `790eaa1 feat(D2): design system moderno com cores, temas claro/escuro e tipografia Material 3`
+
+## 2026-12-06 — Frente W1 concluída: warnings do build corrigidos
+
+### Alterações
+- `app/src/main/AndroidManifest.xml`
+  - Removido atributo `package="br.com.heydjow.netblock"` da tag `<manifest>` (namespace já definido em `build.gradle.kts`).
+  - Removida permissão `android.permission.FOREGROUND_SERVICE` duplicada (declarada duas vezes).
+- `app/src/main/java/br/com/heydjow/netblock/ui/FloatingToggleService.kt`
+  - Substituído `WindowManager.LayoutParams.TYPE_PHONE` (depreciado) por `WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY` direto (minSdk 29 suporta em todas as versões).
+  - Removido import órfão de `android.os.Build`.
+
+### Verificação
+- `./gradlew assembleDebug --no-daemon` → exit code 0 (BUILD SUCCESSFUL). 3 warnings eliminados.
+
+### Commit
+- `18f82ec feat(W1): corrige warnings do build (package, permissao duplicada, TYPE_PHONE)`
+
+## 2026-12-06 — Frentes D3 e D5 concluídas; V6 build final de integração; instalação no Tab S6
+
+### Alterações
+- `app/src/main/res/layout/activity_main.xml` — reescrito com ConstraintLayout, MaterialToolbar, card de status da VPN, RecyclerView, FAB. Corrigido `textStyle="medium"` → `textStyle="normal"`.
+- `app/src/main/java/br/com/heydjow/netblock/ui/MainActivity.kt` — reescrito como AppCompatActivity, broadcast receiver reativo, GridLayoutManager 2 colunas em tablet, Snackbar de feedback.
+- `app/src/main/java/br/com/heydjow/netblock/ui/AppPickerActivity.kt` — modernizado com MaterialToolbar, salvar seleções, selecionar todos/limpar, feedback visual.
+- `app/src/main/java/br/com/heydjow/netblock/ui/adapter/SelectedAppsAdapter.kt` — visibilidade de `apps` ajustada.
+- `app/src/main/res/values/colors.xml`, `values/strings.xml` — cores e strings do AppPicker.
+- `.gitignore` — adicionado `.kotlin/errors/`.
+
+### Correções de build (Frente V6)
+- `AppPickerActivity.kt`: `navigationOnClickListener = {}` → `setNavigationOnClickListener {}`.
+- `AppPickerActivity.kt`: `hasFixedSize = true` → `setHasFixedSize(true)`.
+- `MainActivity.kt`: `hasFixedSize = true` → `setHasFixedSize(true)`.
+- `SelectedAppsAdapter.kt`: `private val apps` → `val apps`.
+
+### Verificação final
+- `./gradlew :app:clean :app:assembleDebug --no-daemon` → exit code 0 (BUILD SUCCESSFUL).
+- APK: `app/build/outputs/apk/debug/app-debug.apk` (~14,4 MB).
+
+### Instalação no Tab S6 (SM_X610, serial RX2XA024KBN)
+- `adb-manager run --timeout 300 --owner orquestrador --prefer RX2XA024KBN -- adb -s {serial} install -r app/build/outputs/apk/debug/app-debug.apk`
+- Resultado: `Performing Streamed Install` → `Success`.
+- Pacote `br.com.heydjow.netblock` confirmado instalado no dispositivo via `pm list packages`.
+
+### Commit
+- `d6b8671 feat: conclui modernizacao UI e corrige warnings de build`
+
