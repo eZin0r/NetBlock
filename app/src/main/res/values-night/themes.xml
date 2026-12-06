@@ -1,7 +1,78 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+    <!-- Base application theme (escuro). -->
     <style name="Base.Theme.NetBlock" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your dark theme here. -->
-        <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <!-- Cores primárias (escuro) -->
+        <item name="colorPrimary">#FF818CF8</item>
+        <item name="colorPrimaryContainer">#FF312E81</item>
+        <item name="colorOnPrimary">#FF000000</item>
+
+        <!-- Cores secundárias (escuro) -->
+        <item name="colorSecondary">#FF94A3B8</item>
+        <item name="colorSecondaryContainer">#FF1E293B</item>
+        <item name="colorOnSecondary">#FF000000</item>
+
+        <!-- Cores terciárias (escuro) -->
+        <item name="colorTertiary">#FF38BDF8</item>
+        <item name="colorTertiaryContainer">#FF0369A1</item>
+        <item name="colorOnTertiary">#FF000000</item>
+
+        <!-- Surface e On* (escuro) -->
+        <item name="colorSurface">#FF0F172A</item>
+        <item name="colorOnSurface">#FFF8FAFC</item>
+        <item name="colorOnBackground">#FFF8FAFC</item>
+        <item name="colorOnSurfaceVariant">#FF94A3B8</item>
+
+        <!-- Error (escuro) -->
+        <item name="colorError">#FFF87171</item>
+        <item name="colorErrorContainer">#FF7F1D1D</item>
+        <item name="colorOnError">#FF000000</item>
+        <item name="colorBackground">#FF020617</item>
+        <item name="onSurfaceVariant">#FF94A3B8</item>
+
+        <!-- Splash screen (API 31+) -->
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">#FF020617</item>
+
+
+        <!-- Tipografia moderna -->
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.HeadlineMedium</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.TitleMedium</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.BodyMedium</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LabelLarge</item>
+    </style>
+
+
+    <!-- Estilos de tipografia (escuro) -->
+    <style name="TextAppearance.HeadlineLarge" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+
+    <style name="TextAppearance.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="TextAppearance.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">sans-serif</item>
+    </style>
+
+    <style name="TextAppearance.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">sans-serif</item>
+    </style>
+
+    <style name="TextAppearance.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">sans-serif-medium</item>
+        <item name="android:textAllCaps">true</item>
     </style>
 </resources>
