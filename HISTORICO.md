@@ -142,3 +142,37 @@ Todo o projeto compila junto após as alterações das frentes F1, F2 e F3. Crit
 
 ### Próximos passos
 - Usar as seleções salvas em `FilterStatePrefs` no `NetBlockVpnService` para bloquear o tráfego dos apps selecionados.
+
+## 2026-12-06 — Frente D2 concluída: design system moderno (Material 3)
+
+### Alterações
+- `app/src/main/res/values/colors.xml`
+  - Paleta Material Design 3 completa: `colorPrimary` (indigo #6366F1),
+    `colorPrimaryContainer`, `colorSecondary`, `colorSecondaryContainer`,
+    `colorTertiary`, `colorTertiaryContainer`, `colorBackground`,
+    `colorSurface`, `colorError` e respectivas cores `colorOn*`.
+  - Cores de estado do botão flutuante: `fabActive`, `fabActiveContainer`,
+    `fabInactive`, `fabInactiveContainer`, `fabOnActive`, `fabOnInactive`.
+  - Cores existentes do AppPicker (`netblock_*`) mantidas.
+- `app/src/main/res/values/themes.xml`
+  - Tema claro herdando `Theme.Material3.DayNight.NoActionBar`.
+  - `colorPrimary/Secondary/Tertiary/Background/Surface/Error`,
+    `windowSplashScreenBackground`, tipografia moderna (Headline/Title/Body/Label).
+  - Declaração dos atributos `colorBackground` e `onSurfaceVariant`
+    referenciados pelos layouts existentes.
+- `app/src/main/res/values-night/themes.xml`
+  - Tema escuro com cores adequadas (background #020617, surface #0F172A,
+    primary #818CF8 etc.) e mesma tipografia.
+- shapeAppearance removido (não resolvidos no Material 1.13.0 Views).
+
+### Verificação
+- `./gradlew :app:assembleDebug --no-daemon` → referências de cor válidas,
+  sem erros `attr/... not found` nem `resource ... not found` relativos ao
+  design system.
+- Único erro remanescente é PRE-EXISTENTE e FORA do escopo D2:
+  `activity_main.xml:52` `textStyle="medium"` inválido (layout da frente D3,
+  não alterado nesta frente). O projeto já não compilava antes das alterações
+  D2 (confirmado com `git stash`).
+
+### Commit
+- `790eaa1 feat(D2): design system moderno com cores, temas claro/escuro e tipografia Material 3`
