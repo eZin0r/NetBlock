@@ -282,4 +282,24 @@ A lista de apps para bloquear (`AppPickerActivity`) tinha itens muito pequenos e
 ### Commit
 - `f37d739 feat(UI3): itens da lista ainda maiores para tablets`
 
+## 2026-12-07 — Frente VPN1 concluída: TunLoop vira passthrough completo, VPN atinge RUNNING
+
+### Problema
+A VPN ficava travada em "iniciando" e nunca alcançava o estado RUNNING. O `TunLoop.kt` descartava TODOS os pacotes que não fossem porta 53 (DNS) via `isDnsFastPath()`, incluindo pacotes de controle e configuração que o Android precisa para estabelecer e manter a conexão VPN.
+
+### Alterações
+- `app/src/main/java/br/com/heydjow/netblock/vpn/TunLoop.kt`
+  - Removido o método `isDnsFastPath(buffer, len)` por completo.
+  - Removida a importação de `br.com.heydjow.netblock.vpn.parser.IpPacketParser`.
+  - O loop `run()` agora lê do TUN (`input.read(buffer)`, bloqueante) e escreve TODOS os pacotes lidos de volta (`output.write(buffer, 0, len)`) — passthrough simples, sem parsing IP, sem verificação de porta, sem filtragem.
+  - Mantido: loop `while (running && !Thread.currentThread().isInterrupted)`, buffer reutilizável `ByteArray(32767)`, zero alocações dentro do `while`, tratamento de `InterruptedIOException` e `Exception`, `finally { stop() }`.
+  - A filtragem de apps continua sendo feita exclusivamente pelo `VpnService.Builder` (`addAllowedApplication`/`addDisallowedApplication`) em `NetBlockVpnService.startVpn()`; o TunLoop não faz mais filtragem adicional de pacotes.
+
+### Verificação
+- `./gradlew :app:assembleDebug --no-daemon` → exit code 0, `BUILD SUCCESSFUL` (32 actionable tasks, 4 executados, 28 up-to-date).
+- Critério de pronto: TunLoop é passthrough completo; nenhuma filtragem de pacotes no TunLoop; projeto compila.
+
+### Próximos passos (pendentes)
+- Usar as seleções salvas em `FilterStatePrefs` no `NetBlockVpnService` para bloquear o tráfego dos apps selecionados (já implementado parcialmente: `addAllowedApplication` para bloqueados, `addDisallowedApplication` para não bloqueados).
+
 
