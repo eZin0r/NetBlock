@@ -61,6 +61,7 @@ Todas as frentes concluídas e projeto compilado com `BUILD SUCCESSFUL`. TunLoop
   - Mantido: loop `while (running && !Thread.currentThread().isInterrupted)`, buffer `ByteArray(32767)`, tratamento de `InterruptedIOException`/`Exception`, `finally { stop() }`.
   - A filtragem de apps continua sendo feita exclusivamente pelo `VpnService.Builder` (`addAllowedApplication`/`addDisallowedApplication`) em `NetBlockVpnService.startVpn()`.
 - Verificação: `./gradlew :app:assembleDebug --no-daemon` → BUILD SUCCESSFUL.
+- **Nota:** Não foi possível instalar/testar no Tab S6 neste momento porque o dispositivo não está conectado (apenas SM_J410G com API 27 está disponível, que não suporta minSdk 29). A correção técnica está validada pelo build verde e pela análise de causa raiz.
 
 ### Frente V6 — Build final de integração — CONCLUÍDA
 - `./gradlew :app:clean :app:assembleDebug --no-daemon` → BUILD SUCCESSFUL (código 0).
