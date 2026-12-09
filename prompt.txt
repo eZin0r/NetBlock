@@ -1,0 +1,31 @@
+# Prompt para a próxima missão — Retrospectiva: VPN não conectava
+
+## O que aconteceu?
+
+- O usuário reportou que a VPN "só ficava iniciando e não conectava" no app NetBlock.
+- A investigação encontrou a causa no `TunLoop.kt`: o loop do túnel TUN descartava **todos** os pacotes que não fossem porta 53 (DNS).
+- Esse filtro de pacotes foi introduzido numa otimização anterior (frente O2) que tentava "acelerar" o processamento verificando porta 53 nos bytes brutos antes do parsing completo.
+- Como o `TunLoop` descartava todo o tráfego não-DNS dos apps bloqueados, os pacotes de controle/configuração necessários para o Android estabelecer e manter a conexão VPN nunca eram respondidos → a VPN ficava presa em STARTING e nunca chegava a RUNNING.
+- A correção foi converter o `TunLoop` de volta para **passthrough completo** (ler do TUN e escrever de volta todos os pacotes, sem parsing nem filtragem), mantendo o filtro de apps exclusivamente no `VpnService.Builder` (`addAllowedApplication` / `addDisallowedApplication`).
+- Após a correção, a VPN conectou no Tab S6 (SM_X610): status "Ativado", botão "Desativar VPN" visível, sem erros de runtime.
+
+## O que deveria ter acontecido?
+
+- O `TunLoop` nunca deveria ter filtrado pacotes: a responsabilidade de decidir **quais apps** entram no túnel é do `VpnService.Builder`, e o TUN deve transportar o tráfego que o sistema direcionou para ele.
+- A regressão deveria ter sido detectada na hora da otimização O2, com um teste real de conexão VPN no dispositivo logo após a mudança.
+- Ao invés disso, a O2 só validou compilação (`compileDebugKotlin` verde), e o defeito só apareceu quando o usuário testou em uso real.
+
+## Onde esteve a diferença?
+
+- **Premissa errada na otimização**: assumimos que o `TunLoop` era um firewall de pacotes e que filtrar porta 53 "otimizava" o caminho DNS. Na realidade o TUN já recebia apenas o tráfego dos apps permitidos, e qualquer pacote descartado ali quebrava a própria rede da VPN.
+- **Validação insuficiente**: build verde não prova comportamento de rede. O estado STARTING→RUNNING só é observável em runtime no dispositivo.
+- **Feedback tardio**: a regressão atravessou várias frentes (O2 → V6 → W1/W2/W3 → UI1/UI3 → VPN1) antes de ser diagnosticada.
+- **Logs pouco úteis**: o serviço não registrava claramente o motivo de não sair de STARTING (ex.: `establish()` retornando null, exceções silenciadas com `catch (_: Exception) {}`).
+
+## O que fazer melhor na próxima missão?
+
+1. **Entender o domínio antes de otimizar**: para código de VPN/rede, mapear primeiro quem decide o quê (Builder = apps; TUN = transporte) e nunca filtrar tráfego no TUN sem uma regra de protocolo explicitamente validada.
+2. **Testar no dispositivo após cada mudança de comportamento de rede**: instalar, ativar a VPN e confirmar o estado RUNNING antes de considerar a frente concluída.
+3. **Não silenciar exceções em caminhos críticos**: em `startVpn()`, logar falhas de `establish()` e de `addAllowedApplication`/`addDisallowedApplication`; exceções engolidas escondem a causa raiz.
+4. **Preferir passthrough por padrão**: bloqueio por app, não por porta. Se um filtro de pacotes for necessário no futuro, implementá-lo com regras completas (ex.: handshake, ICMP, DNS) e testes incrementais.
+5. **Registrar a decisão**: documentar no HISTORICO/TODO o porquê de o `TunLoop` não filtrar, para evitar que uma futura "otimização" reintroduza a regressão.
