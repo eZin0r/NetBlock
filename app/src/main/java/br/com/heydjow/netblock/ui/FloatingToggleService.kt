@@ -1,15 +1,18 @@
 package br.com.heydjow.netblock.ui
 
-import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
+import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.PixelFormat
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
 import android.util.Log
 import android.view.*
-import android.view.accessibility.AccessibilityEvent
 import br.com.heydjow.netblock.R
 import br.com.heydjow.netblock.data.FilterStatePrefs
 import br.com.heydjow.netblock.data.FloatingPrefs
@@ -17,7 +20,7 @@ import br.com.heydjow.netblock.vpn.NetBlockVpnService
 import br.com.heydjow.netblock.vpn.VpnState
 import kotlin.math.abs
 
-class FloatingToggleService : AccessibilityService() {
+class FloatingToggleService : Service() {
 
     private lateinit var windowManager: WindowManager
     private lateinit var button: View
@@ -37,6 +40,7 @@ class FloatingToggleService : AccessibilityService() {
 
     override fun onCreate() {
         super.onCreate()
+        Log.d("NetBlock", "FloatingToggleService onCreate()")
 
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val (savedX, savedY) = FloatingPrefs.load(this)
@@ -44,7 +48,10 @@ class FloatingToggleService : AccessibilityService() {
         params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+            else
+                WindowManager.LayoutParams.TYPE_PHONE,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         )
@@ -58,7 +65,12 @@ class FloatingToggleService : AccessibilityService() {
 
         setupTouch()
 
-        windowManager.addView(button, params)
+        try {
+            windowManager.addView(button, params)
+            Log.d("NetBlock", "FloatingToggleService overlay added successfully")
+        } catch (e: Exception) {
+            Log.e("NetBlock", "Failed to add overlay view", e)
+        }
 
         // Estado inicial do botão + registro do receiver reativo (sem polling).
         updateState()
@@ -69,25 +81,7 @@ class FloatingToggleService : AccessibilityService() {
         )
     }
 
-    override fun onServiceConnected() {
-        super.onServiceConnected()
-        // Serviço de acessibilidade conectado pelo sistema.
-        // O overlay já foi criado em onCreate(); este ponto pode ser usado
-        // para recriar/reajustar o botão quando a acessibilidade for ativada.
-    }
-
-    override fun onUnbind(intent: Intent?): Boolean {
-        return super.onUnbind(intent)
-    }
-
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Não utilizado neste serviço: o overlay flutuante é mantido
-        // independentemente dos eventos de acessibilidade.
-    }
-
-    override fun onInterrupt() {
-        // Chamado quando o serviço de acessibilidade é desligado pelo sistema.
-    }
+    override fun onBind(intent: Intent?): IBinder? = null
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupTouch() {
@@ -140,12 +134,6 @@ class FloatingToggleService : AccessibilityService() {
     }
 
     private fun updateState() {
-        /*button.alpha =
-            if (FilterStatePrefs.isEnabled(this) && VpnState.isVpnActive())
-                1f
-            else
-                0.4f*/
-        //button.alpha = 1f
         button.setBackgroundResource(
             if (FilterStatePrefs.isEnabled(this) && VpnState.isVpnActive())
                 R.drawable.floating_bg_on
@@ -155,15 +143,23 @@ class FloatingToggleService : AccessibilityService() {
     }
 
     override fun onDestroy() {
-        // Desregistra o receiver antes de destruir a view.
+        if (::button.isInitialized) {
+            windowManager.removeView(button)
+        }
         try {
             unregisterReceiver(vpnStateReceiver)
         } catch (e: IllegalArgumentException) {
             // Receiver já não estava registrado.
         }
-        if (::button.isInitialized) {
-            windowManager.removeView(button)
-        }
         super.onDestroy()
+    }
+
+    private val handler = Handler(Looper.getMainLooper())
+
+    private val runnable = object : Runnable {
+        override fun run() {
+            updateState()
+            handler.postDelayed(this, 1_000)
+        }
     }
 }

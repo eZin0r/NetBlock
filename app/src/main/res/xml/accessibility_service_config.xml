@@ -4,4 +4,5 @@
     android:accessibilityFeedbackType="feedbackGeneric|feedbackVisual"
     android:notificationTimeout="100"
     android:canRetrieveWindowContent="false"
-    android:settingsActivity="br.com.heydjow.netblock.ui.MainActivity" />
+    android:settingsActivity="br.com.heydjow.netblock.ui.MainActivity"
+    android:description="@string/accessibility_service_description" />

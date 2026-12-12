@@ -3,6 +3,9 @@
     <string name="remove">Remover</string>
     <string name="app_icon">Ícone do app</string>
 
+    <!-- Accessibility Service -->
+    <string name="accessibility_service_description">NetBlock - Botão flutuante para ativar/desativar bloqueio de internet dos apps selecionados</string>
+
     <!-- AppPicker -->
     <string name="app_picker_title">Selecionar apps para bloquear</string>
     <string name="app_picker_subtitle">Escolha quais apps terão internet bloqueada quando o NetBlock estiver ativo</string>

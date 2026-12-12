@@ -12,7 +12,6 @@ import android.provider.Settings
 import android.util.Log
 import android.view.View
 import android.widget.Button
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -78,10 +77,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Verifica se o serviço de acessibilidade (overlay FAB) está habilitado.
-        // AccessibilityService NÃO é iniciado com startService() — o usuário deve habilitar em:
-        // Configurações > Acessibilidade > Serviços instalados > NetBlock
-        checkAccessibilityServiceEnabled()
+        // Inicia o serviço do botão flutuante (overlay) se a permissão foi concedida
+        if (Settings.canDrawOverlays(this)) {
+            startService(Intent(this, FloatingToggleService::class.java))
+        }
 
         vpnState = NetBlockVpnService.state
         updateVpnUi()
@@ -95,8 +94,6 @@ class MainActivity : AppCompatActivity() {
             IntentFilter(NetBlockVpnService.ACTION_VPN_STATE),
             Context.RECEIVER_EXPORTED
         )
-        // Re-verifica acessibilidade ao voltar (ex.: usuário habilitou nas configurações)
-        checkAccessibilityServiceEnabled()
         vpnState = NetBlockVpnService.state
         updateVpnUi()
         loadSelectedApps()
@@ -115,20 +112,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun toggleVpn() {
         if (vpnState == VpnState.STARTING || vpnState == VpnState.STOPPING) {
-            return
-        }
-
-        // Só permite ativar VPN se o serviço de acessibilidade (overlay) estiver habilitado
-        if (vpnState == VpnState.STOPPED && !checkAccessibilityServiceEnabled()) {
-            // Mostra dialog para guiar usuário às configurações de acessibilidade
-            AlertDialog.Builder(this)
-                .setTitle("Acessibilidade necessária")
-                .setMessage("O botão flutuante (overlay) precisa do serviço de acessibilidade ativado.\n\nVá em: Configurações > Acessibilidade > Serviços instalados > NetBlock")
-                .setPositiveButton("Abrir Configurações") { _, _ ->
-                    openAccessibilitySettings()
-                }
-                .setNegativeButton("Cancelar", null)
-                .show()
             return
         }
 
@@ -159,34 +142,6 @@ class MainActivity : AppCompatActivity() {
                 else -> Unit
             }
         }
-    }
-
-    /** Verifica se o serviço de acessibilidade (FloatingToggleService) está habilitado.
-     * Se não estiver, mostra dialog guiando o usuário para as configurações de acessibilidade. */
-    private fun checkAccessibilityServiceEnabled(): Boolean {
-        val enabledServices = Settings.Secure.getString(
-            contentResolver,
-            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: ""
-
-        val isEnabled = enabledServices.contains("br.com.heydjow.netblock.ui.FloatingToggleService")
-
-        if (!isEnabled) {
-            // Serviço não habilitado — mostra aviso e desabilita botão VPN
-            btnVpn.isEnabled = false
-            btnVpn.alpha = 0.5f
-            btnVpn.text = "Ative Acessibilidade"
-            showFeedback("Ative o serviço em Acessibilidade para usar o botão flutuante")
-        } else {
-            btnVpn.isEnabled = true
-            btnVpn.alpha = 1f
-        }
-        return isEnabled
-    }
-
-    /** Abre as configurações de acessibilidade para o usuário habilitar o serviço. */
-    private fun openAccessibilitySettings() {
-        startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
     }
 
     private fun updateVpnUi() {
