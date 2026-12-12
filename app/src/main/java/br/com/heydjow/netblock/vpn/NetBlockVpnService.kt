@@ -69,19 +69,23 @@ class NetBlockVpnService : VpnService() {
                 restart(this)
             }
             else -> {
-                // Sistema pode reiniciar o service sem action
-                if (state == VpnState.STOPPED) {
-                    startVpn()
-                }
+                // Sistema pode reiniciar o service sem action.
+                // NÃO auto-inicia a VPN: só inicia se o usuário explicitamente pediu (ACTION_START).
+                // Se o filtro estiver ativado e a VPN parada, o usuário deve abrir o app e ativar.
             }
         }
 
-        //startVpn()
-        //isRunning = true
         return Service.START_STICKY
     }
 
     private fun startVpn() {
+        // Só cria túnel VPN se o filtro estiver ATIVADO.
+        // Se filtro desativado, garante que VPN está parada e retorna.
+        if (!FilterStatePrefs.isEnabled(applicationContext)) {
+            stopVpn()
+            return
+        }
+
         state = VpnState.STARTING
         notifyState()
         startForeground(NOTIFICATION_ID, buildNotification())
@@ -104,21 +108,18 @@ class NetBlockVpnService : VpnService() {
 
         var allowed = allApps
 
-        if (FilterStatePrefs.isEnabled(applicationContext)) {
+        // 🔥 Apps selecionados devem ser BLOQUEADOS
+        val blocked = FilterStatePrefs.getSelectedPackages(applicationContext)
 
-            // 🔥 Apps selecionados devem ser BLOQUEADOS
-            val blocked = FilterStatePrefs.getSelectedPackages(applicationContext)
+        Log.d("NetBlock", "Apps BLOQUEADOS (addAllowed): $blocked")
 
-            Log.d("NetBlock", "Apps BLOQUEADOS (addAllowed): $blocked")
+        allowed = allApps - blocked
 
-            allowed = allApps - blocked
-
-            blocked.forEach { pkg ->
-                try {
-                    // ⚠️ ENTRA NA VPN → SEM INTERNET
-                    builder.addAllowedApplication(pkg)
-                } catch (_: Exception) {}
-            }
+        blocked.forEach { pkg ->
+            try {
+                // ⚠️ ENTRA NA VPN → SEM INTERNET
+                builder.addAllowedApplication(pkg)
+            } catch (_: Exception) {}
         }
 
         //if (allowed.contains("com.app99.driver"))
