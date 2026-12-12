@@ -4,9 +4,22 @@
     android:viewportWidth="24"
     android:viewportHeight="24">
 
-    <!-- Ícone de escudo (proteção/bloqueio) — line art simples, preenchido -->
+    <!-- Modern shield icon for FAB - protection/firewall with diagonal block line -->
+    <!-- White for tinting on colored background -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M12,1 L4,5 L4,16 C4,18 6,20 9,20 L12,22 L15,20 C18,20 20,18 20,16 L20,5 L12,1 Z" />
+        android:pathData="M12,1 L4,5 V16 C4,18 6,20 9,20 H15 C18,20 20,18 20,16 V5 L12,1 Z" />
 
+    <!-- Diagonal line indicating blocking/filtering -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M18,6 L6,18"
+        android:strokeWidth="2"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round" />
+
+    <!-- Small dot indicator on shield -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,10 L12,10 Z" />
 </vector>
