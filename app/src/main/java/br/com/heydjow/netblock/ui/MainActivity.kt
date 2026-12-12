@@ -52,7 +52,10 @@ class MainActivity : AppCompatActivity() {
         btnVpn.setOnClickListener { toggleVpn() }
 
         fabManageApps.setOnClickListener {
-            startActivity(Intent(this, AppPickerActivity::class.java))
+            Log.d("NetBlock", "FAB clicked - opening AppPickerActivity")
+            val intent = Intent(this, AppPickerActivity::class.java)
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
         }
 
         // Overlay permission (SYSTEM_ALERT_WINDOW)

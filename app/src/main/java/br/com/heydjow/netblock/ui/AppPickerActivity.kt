@@ -101,8 +101,9 @@ class AppPickerActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.app_picker_toast_none, Toast.LENGTH_SHORT).show()
             return
         }
-        // Persiste e fecha a tela
+        // Persiste os pacotes selecionados E habilita o filtro
         FilterStatePrefs.setSelectedPackages(this, selected)
+        FilterStatePrefs.setEnabled(this, true)
         Toast.makeText(this, getString(R.string.app_picker_toast_saved), Toast.LENGTH_SHORT).show()
         finish()
     }
@@ -110,6 +111,7 @@ class AppPickerActivity : AppCompatActivity() {
     private fun onSelectAllClicked() {
         val allPackages = apps.map { it.packageName }.toSet()
         FilterStatePrefs.setSelectedPackages(this, allPackages)
+        FilterStatePrefs.setEnabled(this, true)
         adapter.notifyDataSetChanged()
         Toast.makeText(this, R.string.app_picker_toast_selected_all, Toast.LENGTH_SHORT).show()
     }
